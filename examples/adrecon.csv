@@ -1,0 +1,6 @@
+ObjectClass,SamAccountName,Name,Enabled,LastLogonDate,PasswordNeverExpires,ServicePrincipalName,Description,MemberOf,AdminCount
+user,Administrator,Administrator,TRUE,2023-12-02 10:00:00,TRUE,,,CN=Domain Admins\,CN=Users\,DC=corp,1
+user,svc_sql,SQL service,TRUE,2023-12-02 10:00:00,TRUE,MSSQLSvc/db01:1433,,,0
+user,temp.vendor,Vendor,TRUE,2023-12-02 10:00:00,FALSE,,temp password: Winter2024!,,0
+group,Domain Admins,Domain Admins,TRUE,,FALSE,,,CN=Users,1
+computer,WEB01$,WEB01,TRUE,2023-12-02 10:00:00,FALSE,,,,

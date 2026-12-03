@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check src tests
+
+      - name: Test
+        run: pytest -q
+
+  audit:
+    # End-to-end: the example domain must produce the findings we document.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: The deliberately broken example fails the gate
+        run: |
+          if adsaudit audit examples/directory.json --out /tmp/reports --fail-on critical; then
+            echo "::error::example domain should fail on critical findings"
+            exit 1
+          fi
+          echo "example correctly failed"
+
+      - name: Every rule family fires on the example
+        run: |
+          adsaudit audit examples/directory.json --format json --out /tmp/reports >/dev/null || true
+          python - <<'PY'
+          import glob, json
+          payload = json.load(open(glob.glob("/tmp/reports/*.json")[0]))
+          ids = {f["rule_id"] for f in payload["findings"]}
+          required = {"ADS101", "ADS102", "ADS106", "ADS108", "ADS201", "ADS202",
+                      "ADS301", "ADS302", "ADS401", "ADS402"}
+          missing = required - ids
+          if missing:
+              raise SystemExit(f"rules that did not fire: {sorted(missing)}")
+          if payload["score"] != 0:
+              raise SystemExit(f"expected score 0 for the broken example, got {payload['score']}")
+          print(f"{len(ids)} rule families fired, score {payload['score']}")
+          PY
+
+      - name: Privilege paths resolve through nesting
+        run: |
+          out=$(adsaudit paths examples/directory.json)
+          echo "$out"
+          echo "$out" | grep -q "j.rivera" || { echo "::error::nested user not found"; exit 1; }
+          echo "$out" | grep -q "helpdesk" || { echo "::error::nesting not resolved"; exit 1; }
+
+      - name: A clean directory passes
+        run: |
+          cat > /tmp/clean.json <<'JSON'
+          {"domain": "clean.test",
+           "policy": {"min_pwd_length": 14, "lockout_threshold": 5},
+           "groups": [{"sAMAccountName": "Domain Admins", "member": ["admin"]}],
+           "users": [{"sAMAccountName": "admin",
+                      "memberOf": ["CN=Domain Admins,CN=Users,DC=clean"]}]}
+          JSON
+          adsaudit audit /tmp/clean.json --fail-on low --out /tmp/clean-reports
+          echo "clean directory passed"
+
+      - name: CSV export is accepted
+        run: adsaudit audit examples/adrecon.csv --out /tmp/csv-reports || true

@@ -1,0 +1,156 @@
+{
+  "domain": "corp.example.test",
+  "policy": {
+    "min_pwd_length": 7,
+    "lockout_threshold": 0,
+    "lockout_duration_minutes": 0,
+    "max_pwd_age_days": 0
+  },
+  "groups": [
+    {
+      "sAMAccountName": "Domain Admins",
+      "name": "Domain Admins",
+      "member": [
+        "Administrator",
+        "svc_backup",
+        "dba_admin",
+        "netops",
+        "build_admin",
+        "Helpdesk",
+        "cloud_admin"
+      ],
+      "adminCount": 1
+    },
+    {
+      "sAMAccountName": "Enterprise Admins",
+      "name": "Enterprise Admins",
+      "member": [
+        "Administrator"
+      ],
+      "adminCount": 1
+    },
+    {
+      "sAMAccountName": "Helpdesk",
+      "name": "Helpdesk",
+      "member": [
+        "j.rivera"
+      ],
+      "memberOf": [
+        "CN=Domain Admins,CN=Users,DC=corp,DC=example,DC=test"
+      ]
+    },
+    {
+      "sAMAccountName": "Domain Users",
+      "name": "Domain Users",
+      "member": []
+    }
+  ],
+  "users": [
+    {
+      "sAMAccountName": "Administrator",
+      "name": "Administrator",
+      "enabled": true,
+      "passwordNeverExpires": true,
+      "adminCount": 1,
+      "memberOf": [
+        "CN=Domain Admins,CN=Users,DC=corp,DC=example,DC=test"
+      ]
+    },
+    {
+      "sAMAccountName": "svc_backup",
+      "name": "Backup service",
+      "enabled": true,
+      "passwordNeverExpires": true,
+      "adminCount": 1,
+      "servicePrincipalName": [
+        "backup/DC01.corp.example.test"
+      ],
+      "msDS-SupportedEncryptionTypes": 0,
+      "memberOf": [
+        "CN=Domain Admins,CN=Users,DC=corp,DC=example,DC=test"
+      ]
+    },
+    {
+      "sAMAccountName": "svc_sql",
+      "name": "SQL service",
+      "enabled": true,
+      "passwordNeverExpires": true,
+      "servicePrincipalName": [
+        "MSSQLSvc/db01.corp.example.test:1433"
+      ],
+      "msDS-SupportedEncryptionTypes": 0
+    },
+    {
+      "sAMAccountName": "j.rivera",
+      "name": "J Rivera",
+      "enabled": true,
+      "dontReqPreAuth": true,
+      "memberOf": [
+        "CN=Helpdesk,CN=Users,DC=corp,DC=example,DC=test"
+      ]
+    },
+    {
+      "sAMAccountName": "svc_legacy",
+      "name": "Legacy app",
+      "enabled": true,
+      "passwordNotRequired": true
+    },
+    {
+      "sAMAccountName": "old.contractor",
+      "name": "Old contractor",
+      "enabled": true,
+      "lastLogon": 1670000000
+    },
+    {
+      "sAMAccountName": "migrated.user",
+      "name": "Migrated user",
+      "enabled": true,
+      "sIDHistory": [
+        "S-1-5-21-1111-2222-3333-1104"
+      ]
+    },
+    {
+      "sAMAccountName": "temp.vendor",
+      "name": "Vendor",
+      "enabled": true,
+      "description": "temp password: Winter2024!"
+    },
+    {
+      "sAMAccountName": "disabled.admin",
+      "name": "Leaver",
+      "enabled": false,
+      "memberOf": [
+        "CN=Domain Admins,CN=Users,DC=corp,DC=example,DC=test"
+      ]
+    }
+  ],
+  "computers": [
+    {
+      "sAMAccountName": "WEB01$",
+      "name": "WEB01",
+      "enabled": true,
+      "trustedForDelegation": true,
+      "lastLogon": 1701570000,
+      "operatingSystem": "Windows Server 2019"
+    },
+    {
+      "sAMAccountName": "DC01$",
+      "name": "DC01",
+      "enabled": true,
+      "lastLogon": 1701580000,
+      "operatingSystem": "Windows Server 2022"
+    }
+  ],
+  "aces": [
+    {
+      "target": "DC=corp,DC=example,DC=test",
+      "trustee": "Domain Users",
+      "right": "Replicating Directory Changes All"
+    },
+    {
+      "target": "CN=Domain Admins,CN=Users,DC=corp,DC=example,DC=test",
+      "trustee": "svc_legacy",
+      "right": "GenericAll"
+    }
+  ]
+}
